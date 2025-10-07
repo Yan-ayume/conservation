@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三大守恒定律互动学习</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #3498db;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h3 {
+            color: #2c3e50;
+            margin: 15px 0 10px;
+        }
+        .matching-game {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 600px) {
+            .matching-game {
+                grid-template-columns: 1fr;
+            }
+        }
+        .matching-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .matching-item {
+            background: #f8f9fa;
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: move;
+            transition: all 0.3s ease;
+        }
+        .matching-item:hover {
+            background: #e8f4fc;
+            border-color: #3498db;
+        }
+        .matching-target {
+            min-height: 50px;
+            background: #f8f9fa;
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .matching-target.highlight {
+            border-color: #3498db;
+            background: #e8f4fc;
+        }
+        .phenomenon {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .phenomenon-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .phenomenon-number {
+            background: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .conservation-check {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) {
+            .conservation-check {
+                grid-template-columns: 1fr;
+            }
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+        .check-item input {
+            margin-right: 8px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .check-button {
+            background: #2ecc71;
+        }
+        .check-button:hover {
+            background: #27ae60;
+        }
+        .reset-button {
+            background: #e74c3c;
+        }
+        .reset-button:hover {
+            background: #c0392b;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            display: none;
+        }
+        .correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .score {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #2c3e50;
+        }
+        .visualization {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .collision-demo, .pendulum-demo, .skater-demo {
+            width: 200px;
+            height: 150px;
+            background: #f8f9fa;
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        .ball {
+            position: absolute;
+            border-radius: 50%;
+            background: #3498db;
+        }
+        .ball1 {
+            width: 30px;
+            height: 30px;
+            background: #e74c3c;
+            top: 60px;
+            left: 30px;
+        }
+        .ball2 {
+            width: 30px;
+            height: 30px;
+            background: #2ecc71;
+            top: 60px;
+            left: 140px;
+        }
+        .pendulum {
+            position: absolute;
+            width: 2px;
+            height: 80px;
+            background: #7f8c8d;
+            top: 10px;
+            left: 100px;
+            transform-origin: top center;
+        }
+        .pendulum-ball {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: #9b59b6;
+            border-radius: 50%;
+            bottom: 0;
+            left: -12px;
+        }
+        .skater {
+            position: absolute;
+            width: 40px;
+            height: 60px;
+            background: #3498db;
+            border-radius: 50% 50% 40% 40%;
+            top: 45px;
+            left: 80px;
+            transition: all 2s ease;
+        }
+        .skater-arms {
+            position: absolute;
+            width: 60px;
+            height: 20px;
+            background: #2980b9;
+            border-radius: 10px;
+            top: 55px;
+            left: -10px;
+            transition: all 2s ease;
+        }
+        .explanation {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f7ff;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>三大守恒定律互动学习</h1>
+            <p class="subtitle">探索动量守恒、机械能守恒和角动量守恒的奥秘</p>
+        </header>
+        
+        <div class="content">
+            <div class="left-column">
+                <div class="card">
+                    <h2>守恒条件匹配</h2>
+                    <p>将下列条件拖动到对应的守恒定律中：</p>
+                    
+                    <div class="matching-game">
+                        <div class="matching-column">
+                            <div class="matching-item" draggable="true" data-type="momentum">系统不受外力作用</div>
+                            <div class="matching-item" draggable="true" data-type="mechanical">只有保守力做功</div>
+                            <div class="matching-item" draggable="true" data-type="angular">没有外力矩作用</div>
+                            <div class="matching-item" draggable="true" data-type="momentum">某一方向合外力为零</div>
+                            <div class="matching-item" draggable="true" data-type="mechanical">没有机械能与其他形式能量转化</div>
+                        </div>
+                        
+                        <div class="matching-column">
+                            <div class="matching-target" data-type="momentum">
+                                <strong>动量守恒条件：</strong>
+                                <div id="momentum-conditions"></div>
+                            </div>
+                            <div class="matching-target" data-type="mechanical">
+                                <strong>机械能守恒条件：</strong>
+                                <div id="mechanical-conditions"></div>
+                            </div>
+                            <div class="matching-target" data-type="angular">
+                                <strong>角动量守恒条件：</strong>
+                                <div id="angular-conditions"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="check-button" id="check-matching">检查匹配</button>
+                    <button class="reset-button" id="reset-matching">重置</button>
+                    
+                    <div class="feedback" id="matching-feedback"></div>
+                </div>
+            </div>
+            
+            <div class="right-column">
+                <div class="card">
+                    <h2>现象守恒判断</h2>
+                    <p>分析以下物理现象，判断三种守恒定律是否成立：</p>
+                    
+                    <div class="phenomenon">
+                        <div class="phenomenon-title">
+                            <div class="phenomenon-number">1</div>
+                            <h3>完全弹性碰撞</h3>
+                        </div>
+                        <p>两个钢球在光滑水平面上发生正面碰撞，碰撞后两球分开。</p>
+                        <div class="visualization">
+                            <div class="collision-demo">
+                                <div class="ball ball1"></div>
+                                <div class="ball ball2"></div>
+                            </div>
+                        </div>
+                        <div class="conservation-check">
+                            <div class="check-item">
+                                <input type="checkbox" id="phenomenon1-momentum">
+                                <label for="phenomenon1-momentum">动量守恒</label>
+                            </div>
+                            <div class="check-item">
+                                <input type="checkbox" id="phenomenon1-mechanical">
+                                <label for="phenomenon1-mechanical">机械能守恒</label>
+                            </div>
+                            <div class="check-item">
+                                <input type="checkbox" id="phenomenon1-angular">
+                                <label for="phenomenon1-angular">角动量守恒</label>
+                            </div>
+                        </div>
+                        <div class="explanation" id="explanation1">
+                            <strong>分析：</strong>在光滑水平面上，系统不受外力，动量守恒；完全弹性碰撞中机械能守恒；由于是正面碰撞，没有旋转，角动量不守恒。
+                        </div>
+                    </div>
+                    
+                    <div class="phenomenon">
+                        <div class="phenomenon-title">
+                            <div class="phenomenon-number">2</div>
+                            <h3>单摆运动</h3>
+                        </div>
+                        <p>一个单摆在没有空气阻力的情况下摆动。</p>
+                        <div class="visualization">
+                            <div class="pendulum-demo">
+                                <div class="pendulum">
+                                    <div class="pendulum-ball"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="conservation-check">
+                            <div class="check-item">
+                                <input type="checkbox" id="phenomenon2-momentum">
+                                <label for="phenomenon2-momentum">动量守恒</label>
+                            </div>
+                            <div class="check-item">
+                                <input type="checkbox" id="phenomenon2-mechanical">
+                                <label for="phenomenon2-mechanical">机械能守恒</label>
+                            </div>
+                            <div class="check-item">
+                                <input type="checkbox" id="phenomenon2-angular">
+                                <label for="phenomenon2-angular">角动量守恒</label>
+                            </div>
+                        </div>
+                        <div class="explanation" id="explanation2">
+                            <strong>分析：</strong>单摆受绳子拉力和重力作用，动量不守恒；只有重力做功，机械能守恒；对悬挂点而言，重力产生力矩，角动量不守恒。
+                        </div>
+                    </div>
+                    
+                    <div class="phenomenon">
+                        <div class="phenomenon-title">
+                            <div class="phenomenon-number">3</div>
+                            <h3>花样滑冰旋转</h3>
+                        </div>
+                        <p>花样滑冰运动员在冰面上旋转，当她把手臂收拢时，旋转速度加快。</p>
+                        <div class="visualization">
+                            <div class="skater-demo">
+                                <div class="skater">
+                                    <div class="skater-arms"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="conservation-check">
+                            <div class="check-item">
+                                <input type="checkbox" id="phenomenon3-momentum">
+                                <label for="phenomenon3-momentum">动量守恒</label>
+                            </div>
+                            <div class="check-item">
+                                <input type="checkbox" id="phenomenon3-mechanical">
+                                <label for="phenomenon3-mechanical">机械能守恒</label>
+                            </div>
+                            <div class="check-item">
+                                <input type="checkbox" id="phenomenon3-angular">
+                                <label for="phenomenon3-angular">角动量守恒</label>
+                            </div>
+                        </div>
+                        <div class="explanation" id="explanation3">
+                            <strong>分析：</strong>运动员受重力支持力作用，动量不守恒；收拢手臂需要做功，机械能不守恒；冰面摩擦力很小，角动量守恒。
+                        </div>
+                    </div>
+                    
+                    <button class="check-button" id="check-phenomena">检查判断</button>
+                    <button class="reset-button" id="reset-phenomena">重置</button>
+                    <button class="check-button" id="show-explanations">显示解析</button>
+                    
+                    <div class="feedback" id="phenomena-feedback"></div>
+                </div>
+                
+                <div class="card">
+                    <h2>学习总结</h2>
+                    <div class="score" id="score-display">完成练习查看得分</div>
+                    <div id="summary-content">
+                        <p>通过以上练习，我们可以总结出：</p>
+                        <ul>
+                            <li><strong>动量守恒</strong>适用于不受外力或合外力为零的系统</li>
+                            <li><strong>机械能守恒</strong>适用于只有保守力做功的系统</li>
+                            <li><strong>角动量守恒</strong>适用于不受外力矩的系统</li>
+                        </ul>
+                        <p>在实际物理现象中，往往只有部分守恒定律成立，需要根据具体条件分析。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 匹配游戏逻辑
+        document.addEventListener('DOMContentLoaded', function() {
+            // 拖放功能
+            const draggableItems = document.querySelectorAll('.matching-item');
+            const dropTargets = document.querySelectorAll('.matching-target');
+            
+            let draggedItem = null;
+            
+            draggableItems.forEach(item => {
+                item.addEventListener('dragstart', function() {
+                    draggedItem = this;
+                    setTimeout(() => this.style.display = 'none', 0);
+                });
+                
+                item.addEventListener('dragend', function() {
+                    setTimeout(() => this.style.display = 'block', 0);
+                    draggedItem = null;
+                });
+            });
+            
+            dropTargets.forEach(target => {
+                target.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('highlight');
+                });
+                
+                target.addEventListener('dragleave', function() {
+                    this.classList.remove('highlight');
+                });
+                
+                target.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('highlight');
+                    
+                    if (draggedItem && this.dataset.type === draggedItem.dataset.type) {
+                        const conditionText = draggedItem.textContent;
+                        const conditionDiv = document.createElement('div');
+                        conditionDiv.className = 'condition-item';
+                        conditionDiv.textContent = conditionText;
+                        
+                        document.getElementById(`${this.dataset.type}-conditions`).appendChild(conditionDiv);
+                        draggedItem.remove();
+                    }
+                });
+            });
+            
+            // 检查匹配
+            document.getElementById('check-matching').addEventListener('click', function() {
+                const momentumConditions = document.getElementById('momentum-conditions').children.length;
+                const mechanicalConditions = document.getElementById('mechanical-conditions').children.length;
+                const angularConditions = document.getElementById('angular-conditions').children.length;
+                
+                const feedback = document.getElementById('matching-feedback');
+                
+                if (momentumConditions === 2 && mechanicalConditions === 2 && angularConditions === 1) {
+                    feedback.textContent = '恭喜！所有条件匹配正确！';
+                    feedback.className = 'feedback correct';
+                    feedback.style.display = 'block';
+                } else {
+                    feedback.textContent = '匹配不完全正确，请再试一次！';
+                    feedback.className = 'feedback incorrect';
+                    feedback.style.display = 'block';
+                }
+            });
+            
+            // 重置匹配
+            document.getElementById('reset-matching').addEventListener('click', function() {
+                document.getElementById('momentum-conditions').innerHTML = '';
+                document.getElementById('mechanical-conditions').innerHTML = '';
+                document.getElementById('angular-conditions').innerHTML = '';
+                
+                document.getElementById('matching-feedback').style.display = 'none';
+                
+                // 重新添加所有条件
+                const conditionsContainer = document.querySelector('.matching-column:first-child');
+                conditionsContainer.innerHTML = `
+                    <div class="matching-item" draggable="true" data-type="momentum">系统不受外力作用</div>
+                    <div class="matching-item" draggable="true" data-type="mechanical">只有保守力做功</div>
+                    <div class="matching-item" draggable="true" data-type="angular">没有外力矩作用</div>
+                    <div class="matching-item" draggable="true" data-type="momentum">某一方向合外力为零</div>
+                    <div class="matching-item" draggable="true" data-type="mechanical">没有机械能与其他形式能量转化</div>
+                `;
+                
+                // 重新绑定拖放事件
+                const newItems = document.querySelectorAll('.matching-item');
+                newItems.forEach(item => {
+                    item.addEventListener('dragstart', function() {
+                        draggedItem = this;
+                        setTimeout(() => this.style.display = 'none', 0);
+                    });
+                    
+                    item.addEventListener('dragend', function() {
+                        setTimeout(() => this.style.display = 'block', 0);
+                        draggedItem = null;
+                    });
+                });
+            });
+            
+            // 检查现象判断
+            document.getElementById('check-phenomena').addEventListener('click', function() {
+                // 正确答案
+                const correctAnswers = {
+                    1: { momentum: true, mechanical: true, angular: false },
+                    2: { momentum: false, mechanical: true, angular: false },
+                    3: { momentum: false, mechanical: false, angular: true }
+                };
+                
+                let score = 0;
+                let total = 0;
+                let feedbackHTML = '';
+                
+                // 检查每个现象
+                for (let i = 1; i <= 3; i++) {
+                    const momentumChecked = document.getElementById(`phenomenon${i}-momentum`).checked;
+                    const mechanicalChecked = document.getElementById(`phenomenon${i}-mechanical`).checked;
+                    const angularChecked = document.getElementById(`phenomenon${i}-angular`).checked;
+                    
+                    const correct = correctAnswers[i];
+                    
+                    let phenomenonCorrect = true;
+                    let phenomenonFeedback = `<p><strong>现象 ${i}:</strong> `;
+                    
+                    if (momentumChecked !== correct.momentum) {
+                        phenomenonCorrect = false;
+                        phenomenonFeedback += `动量守恒${correct.momentum ? '成立' : '不成立'}。`;
+                    }
+                    
+                    if (mechanicalChecked !== correct.mechanical) {
+                        phenomenonCorrect = false;
+                        phenomenonFeedback += `机械能守恒${correct.mechanical ? '成立' : '不成立'}。`;
+                    }
+                    
+                    if (angularChecked !== correct.angular) {
+                        phenomenonCorrect = false;
+                        phenomenonFeedback += `角动量守恒${correct.angular ? '成立' : '不成立'}。`;
+                    }
+                    
+                    if (phenomenonCorrect) {
+                        phenomenonFeedback = `<p><strong>现象 ${i}:</strong> 完全正确！`;
+                        score += 3;
+                    }
+                    
+                    feedbackHTML += phenomenonFeedback + '</p>';
+                    total += 3;
+                }
+                
+                // 显示反馈
+                const feedback = document.getElementById('phenomena-feedback');
+                feedback.innerHTML = feedbackHTML;
+                feedback.className = score === total ? 'feedback correct' : 'feedback incorrect';
+                feedback.style.display = 'block';
+                
+                // 更新得分
+                document.getElementById('score-display').textContent = `得分: ${score}/${total}`;
+            });
+            
+            // 重置现象判断
+            document.getElementById('reset-phenomena').addEventListener('click', function() {
+                // 取消所有复选框
+                const checkboxes = document.querySelectorAll('.conservation-check input');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                
+                document.getElementById('phenomena-feedback').style.display = 'none';
+                document.getElementById('score-display').textContent = '完成练习查看得分';
+                
+                // 隐藏所有解析
+                const explanations = document.querySelectorAll('.explanation');
+                explanations.forEach(exp => {
+                    exp.style.display = 'none';
+                });
+            });
+            
+            // 显示解析
+            document.getElementById('show-explanations').addEventListener('click', function() {
+                const explanations = document.querySelectorAll('.explanation');
+                explanations.forEach(exp => {
+                    exp.style.display = 'block';
+                });
+            });
+            
+            // 添加简单的动画效果
+            const pendulum = document.querySelector('.pendulum');
+            let pendulumAngle = 30;
+            let pendulumDirection = 1;
+            
+            function animatePendulum() {
+                pendulumAngle += pendulumDirection * 0.5;
+                
+                if (pendulumAngle > 30 || pendulumAngle < -30) {
+                    pendulumDirection *= -1;
+                }
+                
+                pendulum.style.transform = `rotate(${pendulumAngle}deg)`;
+                requestAnimationFrame(animatePendulum);
+            }
+            
+            animatePendulum();
+            
+            // 滑冰运动员动画
+            const skater = document.querySelector('.skater');
+            const skaterArms = document.querySelector('.skater-arms');
+            let armsExtended = true;
+            
+            setInterval(() => {
+                if (armsExtended) {
+                    skater.style.transform = 'scale(0.7)';
+                    skaterArms.style.width = '30px';
+                    skaterArms.style.left = '5px';
+                } else {
+                    skater.style.transform = 'scale(1)';
+                    skaterArms.style.width = '60px';
+                    skaterArms.style.left = '-10px';
+                }
+                armsExtended = !armsExtended;
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
